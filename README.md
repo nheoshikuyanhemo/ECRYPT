@@ -31,25 +31,29 @@ ecrypt/
 ### 1. Installation
 
 # Clone or extract the project
+```
 cd ~/website/ecrypt
-
+```
 # Run installation script
+```
 chmod +x install.sh
 ./install.sh
-
+```
 ## 2. Configuration
 
 Update the .env file with your OAuth credentials:
-
+```nano .env
+```
+```
 GOOGLE_CLIENT_ID=your-google-client-id
 GOOGLE_CLIENT_SECRET=your-google-client-secret
 TWITTER_CONSUMER_KEY=your-twitter-consumer-key
 TWITTER_CONSUMER_SECRET=your-twitter-consumer-secret
-
+```
 ## 3. Start the Application
-
+```
 ./start.sh
-
+```
 ## 4. Access the Platform
 
 • Frontend: http://localhost:3000  
@@ -158,8 +162,9 @@ CREATE TABLE posts (
 ### SSL Setup
 
 # Using Let's Encrypt
+```
 sudo certbot certonly --standalone -d yourdomain.com
-
+```
 ### Environment
 
 NODE_ENV=production
@@ -168,12 +173,12 @@ SSL_CERT=/path/to/cert.pem
 SSL_KEY=/path/to/key.pem
 
 ### PM2
-
+```
 npm install -g pm2
 pm2 start backend/server.js --name ecrypt
 pm2 save
 pm2 startup
-
+```
 ## 📱 Mobile App
 
 ECRYPT is a PWA:
