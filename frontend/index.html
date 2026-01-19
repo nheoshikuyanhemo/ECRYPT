@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECRYPT - Encrypted Blogging Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="https://raw.githubusercontent.com/nheoshikuyanhemo/template/refs/heads/main/profil.png">
+    <!-- Google Sign-In -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="/" class="logo">
+                    <img src="https://raw.githubusercontent.com/nheoshikuyanhemo/template/refs/heads/main/profil.png" alt="ECRYPT Logo" class="logo-img">
+                    <span class="logo-text">ECRYPT</span>
+                </a>
+                <div class="nav-links">
+                    <a href="/"><i class="fas fa-home"></i> Home</a>
+                    <a href="#explore"><i class="fas fa-compass"></i> Explore</a>
+                    <a href="#encrypted"><i class="fas fa-lock"></i> Encrypted</a>
+                    <button class="btn-write" onclick="checkAuthAndWrite()"><i class="fas fa-pen-fancy"></i> Write Securely</button>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search encrypted posts..." id="searchInput">
+                </div>
+                
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn-login" onclick="showAuthModal()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+                    <button class="btn-register" onclick="showRegisterModal()"><i class="fas fa-user-plus"></i> Join</button>
+                </div>
+                
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <div class="user-dropdown">
+                        <button class="user-toggle" id="userToggle">
+                            <img src="" alt="User" id="userAvatar" class="user-avatar">
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-content">
+                            <a href="#profile"><i class="fas fa-user"></i> My Profile</a>
+                            <a href="#posts"><i class="fas fa-file-alt"></i> My Posts</a>
+                            <a href="#encrypted"><i class="fas fa-lock"></i> Encrypted Vault</a>
+                            <a href="#settings"><i class="fas fa-cog"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#admin" id="adminLink" style="display: none;"><i class="fas fa-shield-alt"></i> Admin</a>
+                            <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Auth Modals -->
+    <div class="modal" id="authModal">
+        <div class="modal-content auth-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-lock"></i> Secure Sign In</h3>
+                <button class="close-modal" onclick="closeAuthModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-options">
+                    <button class="btn-auth google-auth" onclick="signInWithGoogle()">
+                        <i class="fab fa-google"></i> Continue with Google
+                    </button>
+                    
+                    <button class="btn-auth twitter-auth" onclick="signInWithTwitter()">
+                        <i class="fab fa-twitter"></i> Continue with X (Twitter)
+                    </button>
+                    
+                    <div class="auth-divider">
+                        <span>or</span>
+                    </div>
+                    
+                    <form id="loginForm" class="auth-form">
+                        <input type="email" id="loginEmail" placeholder="Email address" required class="modal-input">
+                        <input type="password" id="loginPassword" placeholder="Password" required class="modal-input">
+                        <div class="form-options">
+                            <label class="checkbox">
+                                <input type="checkbox" id="rememberMe">
+                                <span>Remember me</span>
+                            </label>
+                            <a href="#forgot" class="forgot-link">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="btn-auth primary-auth">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>New to ECRYPT? <a href="#" onclick="showRegisterModal()">Create an account</a></p>
+                        <p class="security-note">
+                            <i class="fas fa-shield-alt"></i> Your credentials are encrypted end-to-end
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal">
+        <div class="modal-content auth-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-shield"></i> Join ECRYPT</h3>
+                <button class="close-modal" onclick="closeRegisterModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-options">
+                    <button class="btn-auth google-auth" onclick="signInWithGoogle()">
+                        <i class="fab fa-google"></i> Sign up with Google
+                    </button>
+                    
+                    <button class="btn-auth twitter-auth" onclick="signInWithTwitter()">
+                        <i class="fab fa-twitter"></i> Sign up with X (Twitter)
+                    </button>
+                    
+                    <div class="auth-divider">
+                        <span>or</span>
+                    </div>
+                    
+                    <form id="registerForm" class="auth-form">
+                        <input type="text" id="registerUsername" placeholder="Username" required class="modal-input">
+                        <input type="email" id="registerEmail" placeholder="Email address" required class="modal-input">
+                        <input type="password" id="registerPassword" placeholder="Password (min. 8 characters)" required class="modal-input">
+                        <input type="password" id="registerConfirm" placeholder="Confirm password" required class="modal-input">
+                        
+                        <div class="form-options">
+                            <label class="checkbox">
+                                <input type="checkbox" id="acceptTerms" required>
+                                <span>I accept the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a></span>
+                            </label>
+                        </div>
+                        
+                        <div class="security-info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Your data will be encrypted with military-grade AES-256 encryption</span>
+                        </div>
+                        
+                        <button type="submit" class="btn-auth primary-auth">
+                            <i class="fas fa-user-shield"></i> Create Secure Account
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Already have an account? <a href="#" onclick="showAuthModal()">Sign in here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Your Thoughts, <span class="highlight">Encrypted</span></h1>
+                <p class="hero-subtitle">ECRYPT is a secure blogging platform where you have complete ownership of your content. Every post is encrypted end-to-end.</p>
+                
+                <div class="hero-stats">
+                    <div class="stat">
+                        <i class="fas fa-lock"></i>
+                        <div>
+                            <h3 id="encryptedCount">0</h3>
+                            <p>Posts Encrypted</p>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <h3 id="userCount">0</h3>
+                            <p>Secure Users</p>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-shield-alt"></i>
+                        <div>
+                            <h3>100%</h3>
+                            <p>Privacy Guaranteed</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-actions">
+                    <button class="btn-hero primary" onclick="checkAuthAndWrite()">
+                        <i class="fas fa-pen-fancy"></i> Start Writing Securely
+                    </button>
+                    <button class="btn-hero secondary" onclick="showAuthModal()">
+                        <i class="fas fa-user-shield"></i> Join ECRYPT
+                    </button>
+                </div>
+                
+                <div class="security-badge">
+                    <i class="fas fa-check-circle"></i>
+                    <span>End-to-End Encryption • Zero-Knowledge Architecture • GDPR Compliant</span>
+                </div>
+            </div>
+            
+            <div class="hero-illustration">
+                <div class="encryption-animation">
+                    <i class="fas fa-lock"></i>
+                    <div class="waves"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <h2><i class="fas fa-shield-alt"></i> Why Choose ECRYPT?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-lock"></i>
+                    </div>
+                    <h3>Full Ownership</h3>
+                    <p>You own your content completely. We never store unencrypted data on our servers.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-fingerprint"></i>
+                    </div>
+                    <h3>Decentralized Identity</h3>
+                    <p>Sign in with Google, X, or create your own encrypted identity. Your choice.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Zero-Knowledge</h3>
+                    <p>We can't read your content. Only you hold the keys to decrypt your posts.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3>Global Community</h3>
+                    <p>Connect with privacy-conscious writers and readers worldwide.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Posts -->
+        <section class="posts-section">
+            <div class="section-header">
+                <h2><i class="fas fa-fire"></i> Recent Encrypted Posts</h2>
+                <div class="section-actions">
+                    <select id="sortSelect" class="sort-select">
+                        <option value="newest">Newest First</option>
+                        <option value="popular">Most Viewed</option>
+                        <option value="encrypted">Encrypted Only</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="posts-container" id="postsContainer">
+                <!-- Posts will be loaded here -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-lock"></i>
+                    <h3>No Posts Yet</h3>
+                    <p>Be the first to publish an encrypted post!</p>
+                    <button class="btn-primary" onclick="checkAuthAndWrite()">
+                        <i class="fas fa-pen-fancy"></i> Create First Post
+                    </button>
+                </div>
+            </div>
+            
+            <div class="load-more" id="loadMore">
+                <button class="btn-load" onclick="loadMorePosts()">
+                    <i class="fas fa-sync-alt"></i> Load More Encrypted Posts
+                </button>
+            </div>
+        </section>
+
+        <!-- Post Editor Modal -->
+        <div class="modal" id="postModal">
+            <div class="modal-content post-editor">
+                <div class="modal-header">
+                    <h3><i class="fas fa-pen-fancy"></i> Create Encrypted Post</h3>
+                    <button class="close-modal" onclick="closePostModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="encryption-status">
+                        <i class="fas fa-lock"></i>
+                        <span>This post will be encrypted with <strong>AES-256</strong></span>
+                    </div>
+                    
+                    <input type="text" id="postTitle" placeholder="Title (will be public)" class="modal-input" maxlength="200">
+                    
+                    <div class="editor-toolbar">
+                        <div class="formatting-tools">
+                            <button onclick="formatText('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                            <button onclick="formatText('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+                            <button onclick="formatText('code')" title="Code"><i class="fas fa-code"></i></button>
+                            <button onclick="formatText('heading')" title="Heading"><i class="fas fa-heading"></i></button>
+                            <button onclick="formatText('quote')" title="Quote"><i class="fas fa-quote-left"></i></button>
+                            <button onclick="formatText('link')" title="Link"><i class="fas fa-link"></i></button>
+                            <button onclick="formatText('list')" title="List"><i class="fas fa-list"></i></button>
+                        </div>
+                        <div class="encryption-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="encryptPost" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span>Encrypt Content</span>
+                            <i class="fas fa-info-circle" title="When enabled, only you can read the full content"></i>
+                        </div>
+                    </div>
+                    
+                    <textarea id="postContent" placeholder="Write your encrypted content here... (Markdown supported)" rows="20"></textarea>
+                    
+                    <div class="editor-footer">
+                        <input type="text" id="postTags" placeholder="Tags (comma separated)" class="modal-input tags-input">
+                        
+                        <div class="preview-info">
+                            <i class="fas fa-eye"></i>
+                            <span>Preview will show first 200 characters only when encrypted</span>
+                        </div>
+                        
+                        <div class="editor-actions">
+                            <button class="btn-secondary" onclick="closePostModal()">Cancel</button>
+                            <button class="btn-primary" onclick="saveAsDraft()">
+                                <i class="fas fa-save"></i> Save Draft
+                            </button>
+                            <button class="btn-publish" onclick="publishPost()">
+                                <i class="fas fa-paper-plane"></i> Publish Encrypted
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Encryption Info Modal -->
+        <div class="modal" id="encryptionModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-user-shield"></i> How Encryption Works</h3>
+                    <button class="close-modal" onclick="closeEncryptionModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="encryption-flow">
+                        <div class="flow-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Key Generation</h4>
+                                <p>When you sign up, a unique encryption key is generated on your device.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Local Encryption</h4>
+                                <p>Your content is encrypted with AES-256 before leaving your browser.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Secure Storage</h4>
+                                <p>Only encrypted data is stored on our servers. We never see your plain text.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Author-Only Decryption</h4>
+                                <p>Only you can decrypt and read the full content using your private key.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="security-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h4>Important Security Notes</h4>
+                            <ul>
+                                <li>Never share your encryption key</li>
+                                <li>We cannot recover lost keys</li>
+                                <li>Export and backup your keys regularly</li>
+                                <li>Use a strong master password</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <img src="https://raw.githubusercontent.com/nheoshikuyanhemo/template/refs/heads/main/profil.png" alt="ECRYPT Logo">
+                    <div>
+                        <h3>ECRYPT</h3>
+                        <p>Encrypted Blogging Platform</p>
+                    </div>
+                </div>
+                <p class="footer-description">
+                    A secure platform for privacy-conscious writers. Your content, your control.
+                </p>
+                <div class="footer-social">
+                    <a href="https://x.com/eixaid" target="_blank" title="X (Twitter)"><i class="fab fa-twitter"></i></a>
+                    <a href="https://t.me/WeAreZorg" target="_blank" title="Telegram"><i class="fab fa-telegram"></i></a>
+                    <a href="https://youtube.com/cryptoxmart" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="https://github.com" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Platform</h4>
+                <a href="#features">Features</a>
+                <a href="#security">Security</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#api">API</a>
+                <a href="#status">Status</a>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <a href="#docs">Documentation</a>
+                <a href="#blog">Blog</a>
+                <a href="#help">Help Center</a>
+                <a href="#community">Community</a>
+                <a href="#legal">Legal</a>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Company</h4>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+                <a href="#careers">Careers</a>
+                <a href="#press">Press</a>
+                <a href="#partners">Partners</a>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div class="footer-legal">
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms of Service</a>
+                <a href="#cookies">Cookie Policy</a>
+                <a href="#gdpr">GDPR</a>
+            </div>
+            <div class="footer-copyright">
+                <p>&copy; 2024 ECRYPT. Built by <a href="https://x.com/eixaid" target="_blank">0xEixa</a>. All rights reserved.</p>
+                <p class="encryption-badge">
+                    <i class="fas fa-lock"></i> End-to-End Encrypted • Open Source • Zero-Knowledge
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="app.js"></script>
+    
+    <!-- Google Sign-In -->
+    <script>
+        function handleCredentialResponse(response) {
+            console.log("Google Sign-In response:", response);
+            // Handle Google sign-in response
+        }
+        
+        window.onload = function () {
+            google.accounts.id.initialize({
+                client_id: "YOUR_GOOGLE_CLIENT_ID",
+                callback: handleCredentialResponse
+            });
+            
+            google.accounts.id.renderButton(
+                document.getElementById("googleSignIn"),
+                { theme: "outline", size: "large" }
+            );
+        };
+    </script>
+</body>
+</html>
