@@ -42,7 +42,8 @@ chmod +x install.sh
 ## 2. Configuration
 
 Update the .env file with your OAuth credentials:
-```nano .env
+```
+nano .env
 ```
 ```
 GOOGLE_CLIENT_ID=your-google-client-id
